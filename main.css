@@ -1,0 +1,117 @@
+:root {
+  --bg-start: #0f172a;
+  --bg-end: #1e293b;
+  --card-bg: rgba(255, 255, 255, 0.06);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --accent: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.5);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  user-select: none;
+}
+
+.os-container {
+  width: 90%;
+  max-width: 1024px;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.os-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--card-border);
+  padding-bottom: 0.75rem;
+}
+
+.os-header h1 {
+  font-size: 1.5rem;
+  letter-spacing: 0.15em;
+  font-weight: 700;
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* 2 rows x 4 columns grid sized for 600x600 square icons */
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 220px);
+  gap: 1.5rem;
+}
+
+.tile {
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.25rem;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  position: relative;
+  cursor: pointer;
+}
+
+.tile img {
+  width: 120px;  /* Clean 1:5 downscale from 600x600 */
+  height: 120px;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+  pointer-events: none;
+}
+
+.tile-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.tile.locked {
+  opacity: 0.5;
+}
+
+.tile.selected {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: var(--accent);
+  box-shadow: 0 0 24px var(--accent-glow);
+  transform: scale(1.06);
+  opacity: 1;
+}
+
+.tile.selected img {
+  transform: scale(1.08);
+}
+
+.os-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  padding-top: 0.5rem;
+}
