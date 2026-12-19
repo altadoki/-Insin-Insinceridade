@@ -1,10 +1,10 @@
 :root {
-  --bg-start: #0f172a;
-  --bg-end: #1e293b;
+  --bg-start: #0b1120;
+  --bg-end: #172554;
   --card-bg: rgba(255, 255, 255, 0.06);
-  --card-border: rgba(255, 255, 255, 0.12);
+  --card-border: rgba(255, 255, 255, 0.14);
   --accent: #38bdf8;
-  --accent-glow: rgba(56, 189, 248, 0.5);
+  --accent-glow: rgba(56, 189, 248, 0.55);
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
 }
@@ -17,7 +17,7 @@
 
 body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+  background: radial-gradient(circle at top left, var(--bg-end), var(--bg-start) 65%);
   color: var(--text-main);
   min-height: 100vh;
   display: flex;
@@ -44,8 +44,8 @@ body {
 }
 
 .os-header h1 {
-  font-size: 1.5rem;
-  letter-spacing: 0.15em;
+  font-size: 1.75rem;
+  letter-spacing: 0.18em;
   font-weight: 700;
 }
 
@@ -54,7 +54,7 @@ body {
   color: var(--text-muted);
 }
 
-/* 2 rows x 4 columns grid sized for 600x600 square icons */
+/* 2 rows x 4 columns grid */
 .grid-container {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -62,50 +62,107 @@ body {
   gap: 1.5rem;
 }
 
+/* Gentle water-floating drift */
+@keyframes floatWater {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-6px) rotate(0.4deg);
+  }
+  50% {
+    transform: translateY(2px) rotate(-0.3deg);
+  }
+  75% {
+    transform: translateY(-4px) rotate(0.2deg);
+  }
+}
+
+/* Subtle wrapper handles the floating animation so hover/selection scale stays smooth */
+.tile-wrapper {
+  animation: floatWater 5.5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.7s);
+  display: flex;
+}
+
+/* The square box itself is always rendered by CSS */
 .tile {
+  width: 100%;
+  height: 100%;
   background: var(--card-bg);
   border: 2px solid var(--card-border);
-  border-radius: 16px;
+  border-radius: 18px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.85rem;
   padding: 1.25rem;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-  position: relative;
   cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    background 0.22s ease,
+    opacity 0.22s ease;
 }
 
-.tile img {
-  width: 120px;  /* Clean 1:5 downscale from 600x600 */
-  height: 120px;
+.tile:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(56, 189, 248, 0.6);
+  transform: translateY(-6px) scale(1.04);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.tile.selected {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: var(--accent);
+  box-shadow: 0 0 26px var(--accent-glow), 0 14px 32px rgba(0, 0, 0, 0.4);
+  transform: translateY(-8px) scale(1.07);
+  opacity: 1;
+}
+
+.tile.locked {
+  opacity: 0.55;
+}
+
+.tile.locked.selected,
+.tile.locked:hover {
+  opacity: 0.85;
+}
+
+/* Icon container inside the box */
+.tile-icon {
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tile-icon img {
+  width: 96px;
+  height: 96px;
   aspect-ratio: 1 / 1;
   object-fit: contain;
-  transition: transform 0.2s ease;
   pointer-events: none;
+  display: block;
+}
+
+.tile:hover .tile-icon,
+.tile.selected .tile-icon {
+  transform: scale(1.1);
 }
 
 .tile-label {
   font-size: 0.95rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
-}
-
-.tile.locked {
-  opacity: 0.5;
-}
-
-.tile.selected {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: var(--accent);
-  box-shadow: 0 0 24px var(--accent-glow);
-  transform: scale(1.06);
-  opacity: 1;
-}
-
-.tile.selected img {
-  transform: scale(1.08);
+  letter-spacing: 0.06em;
 }
 
 .os-footer {
@@ -114,4 +171,15 @@ body {
   font-size: 0.9rem;
   color: var(--text-muted);
   padding-top: 0.5rem;
+}
+
+/* Slight shake feedback when trying to launch a locked tile */
+@keyframes shake {
+  0%, 100% { transform: translateY(-8px) scale(1.07) translateX(0); }
+  25% { transform: translateY(-8px) scale(1.07) translateX(-6px); }
+  75% { transform: translateY(-8px) scale(1.07) translateX(6px); }
+}
+
+.tile.shake {
+  animation: shake 0.25s ease;
 }
