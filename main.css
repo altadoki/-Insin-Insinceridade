@@ -1,185 +1,136 @@
-:root {
-  --bg-start: #0b1120;
-  --bg-end: #172554;
-  --card-bg: rgba(255, 255, 255, 0.06);
-  --card-border: rgba(255, 255, 255, 0.14);
-  --accent: #38bdf8;
-  --accent-glow: rgba(56, 189, 248, 0.55);
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
+const GRID_COLS = 4;
+const GRID_ROWS = 2;
+
+const items = [
+  { id: 'applications', name: 'Applications', icon: 'pub/images/app.png', locked: false },
+  { id: 'games', name: 'Games', icon: 'pub/images/game.png', locked: false },
+  { id: 'settings', name: 'Settings', icon: 'pub/images/set.png', locked: false },
+  { id: 'locked-1', name: 'Locked', icon: 'pub/images/locked.png', locked: true },
+  { id: 'locked-2', name: 'Locked', icon: 'pub/images/locked.png', locked: true },
+  { id: 'locked-3', name: 'Locked', icon: 'pub/images/locked.png', locked: true },
+  { id: 'locked-4', name: 'Locked', icon: 'pub/images/locked.png', locked: true },
+  { id: 'locked-5', name: 'Locked', icon: 'pub/images/locked.png', locked: true }
+];
+
+let selectedIndex = 0;
+
+const gridEl = document.getElementById('os-grid');
+const statusBarEl = document.getElementById('status-bar');
+
+function renderGrid() {
+  if (!gridEl) return;
+  gridEl.innerHTML = '';
+
+  items.forEach((item, index) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'tile-wrapper';
+    wrapper.style.setProperty('--i', index);
+
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+    if (item.locked) tile.classList.add('locked');
+    if (index === selectedIndex) tile.classList.add('selected');
+
+    const iconBox = document.createElement('div');
+    iconBox.className = 'tile-icon';
+
+    const img = document.createElement('img');
+    img.src = item.icon;
+    img.alt = item.name;
+    // Keep the square box clean even if an icon PNG isn't uploaded yet
+    img.onerror = () => {
+      img.style.display = 'none';
+    };
+
+    iconBox.appendChild(img);
+
+    const label = document.createElement('span');
+    label.className = 'tile-label';
+    label.textContent = item.name;
+
+    tile.appendChild(iconBox);
+    tile.appendChild(label);
+
+    tile.addEventListener('mouseenter', () => {
+      selectedIndex = index;
+      updateSelection();
+    });
+
+    tile.addEventListener('click', () => {
+      selectedIndex = index;
+      updateSelection();
+      handleLaunch(item);
+    });
+
+    wrapper.appendChild(tile);
+    gridEl.appendChild(wrapper);
+  });
+
+  updateStatus();
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+function updateSelection() {
+  const tiles = gridEl.querySelectorAll('.tile');
+  tiles.forEach((tile, index) => {
+    tile.classList.toggle('selected', index === selectedIndex);
+  });
+  updateStatus();
 }
 
-body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: radial-gradient(circle at top left, var(--bg-end), var(--bg-start) 65%);
-  color: var(--text-main);
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  user-select: none;
+function updateStatus() {
+  if (!statusBarEl) return;
+  const current = items[selectedIndex];
+  statusBarEl.textContent = current.locked
+    ? `Selected: ${current.name} (Unavailable)`
+    : `Selected: ${current.name}`;
 }
 
-.os-container {
-  width: 90%;
-  max-width: 1024px;
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
+function handleLaunch(item) {
+  const tiles = gridEl.querySelectorAll('.tile');
+  const activeTile = tiles[selectedIndex];
 
-.os-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  border-bottom: 1px solid var(--card-border);
-  padding-bottom: 0.75rem;
-}
-
-.os-header h1 {
-  font-size: 1.75rem;
-  letter-spacing: 0.18em;
-  font-weight: 700;
-}
-
-.hint {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-/* 2 rows x 4 columns grid */
-.grid-container {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(2, 220px);
-  gap: 1.5rem;
-}
-
-/* Gentle water-floating drift */
-@keyframes floatWater {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
+  if (item.locked) {
+    if (statusBarEl) statusBarEl.textContent = 'This module is locked.';
+    if (activeTile) {
+      activeTile.classList.remove('shake');
+      void activeTile.offsetWidth;
+      activeTile.classList.add('shake');
+    }
+    return;
   }
-  25% {
-    transform: translateY(-6px) rotate(0.4deg);
+
+  if (statusBarEl) statusBarEl.textContent = `Launching ${item.name}...`;
+}
+
+document.addEventListener('keydown', (e) => {
+  const row = Math.floor(selectedIndex / GRID_COLS);
+  const col = selectedIndex % GRID_COLS;
+
+  switch (e.key) {
+    case 'ArrowRight':
+      if (col < GRID_COLS - 1) selectedIndex += 1;
+      e.preventDefault();
+      break;
+    case 'ArrowLeft':
+      if (col > 0) selectedIndex -= 1;
+      e.preventDefault();
+      break;
+    case 'ArrowDown':
+      if (row < GRID_ROWS - 1) selectedIndex += GRID_COLS;
+      e.preventDefault();
+      break;
+    case 'ArrowUp':
+      if (row > 0) selectedIndex -= GRID_COLS;
+      e.preventDefault();
+      break;
+    case 'Enter':
+      handleLaunch(items[selectedIndex]);
+      return;
+    default:
+      return;
   }
-  50% {
-    transform: translateY(2px) rotate(-0.3deg);
-  }
-  75% {
-    transform: translateY(-4px) rotate(0.2deg);
-  }
-}
 
-/* Subtle wrapper handles the floating animation so hover/selection scale stays smooth */
-.tile-wrapper {
-  animation: floatWater 5.5s ease-in-out infinite;
-  animation-delay: calc(var(--i) * -0.7s);
-  display: flex;
-}
+  updateSelection();
+});
 
-/* The square box itself is always rendered by CSS */
-.tile {
-  width: 100%;
-  height: 100%;
-  background: var(--card-bg);
-  border: 2px solid var(--card-border);
-  border-radius: 18px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 1.25rem;
-  cursor: pointer;
-  backdrop-filter: blur(8px);
-  transition:
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.22s ease,
-    box-shadow 0.22s ease,
-    background 0.22s ease,
-    opacity 0.22s ease;
-}
-
-.tile:hover {
-  background: rgba(255, 255, 255, 0.11);
-  border-color: rgba(56, 189, 248, 0.6);
-  transform: translateY(-6px) scale(1.04);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-}
-
-.tile.selected {
-  background: rgba(56, 189, 248, 0.14);
-  border-color: var(--accent);
-  box-shadow: 0 0 26px var(--accent-glow), 0 14px 32px rgba(0, 0, 0, 0.4);
-  transform: translateY(-8px) scale(1.07);
-  opacity: 1;
-}
-
-.tile.locked {
-  opacity: 0.55;
-}
-
-.tile.locked.selected,
-.tile.locked:hover {
-  opacity: 0.85;
-}
-
-/* Icon container inside the box */
-.tile-icon {
-  width: 112px;
-  height: 112px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.tile-icon img {
-  width: 96px;
-  height: 96px;
-  aspect-ratio: 1 / 1;
-  object-fit: contain;
-  pointer-events: none;
-  display: block;
-}
-
-.tile:hover .tile-icon,
-.tile.selected .tile-icon {
-  transform: scale(1.1);
-}
-
-.tile-label {
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-}
-
-.os-footer {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  padding-top: 0.5rem;
-}
-
-/* Slight shake feedback when trying to launch a locked tile */
-@keyframes shake {
-  0%, 100% { transform: translateY(-8px) scale(1.07) translateX(0); }
-  25% { transform: translateY(-8px) scale(1.07) translateX(-6px); }
-  75% { transform: translateY(-8px) scale(1.07) translateX(6px); }
-}
-
-.tile.shake {
-  animation: shake 0.25s ease;
-}
+document.addEventListener('DOMContentLoaded', renderGrid);
